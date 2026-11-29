@@ -82,6 +82,8 @@ let cooldownUntil=0;
 let cooldownInterval=null;
 let limbs=[],pickaxe=null,walkPhase=0,particles=[];
 const scoreKey='db_adventure_scores_v1';
+let currentUsername = '';
+let sessionSubmitted = false;
 function toast(msg){let el=$('toast');el.textContent=msg;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1500)}
 function updateHud(){$('score').textContent=score.toLocaleString();$('crystals').textContent=found+' 💎';if($('depth')){$('depth').textContent=String(depth).padStart(2,'0');
  }
@@ -98,31 +100,86 @@ function updateEnergy(){
  const secs=seconds%60;
  el.textContent=minutes+':'+String(secs).padStart(2,'0');
 }
-function startCooldown(){
- energy=0;
- cooldownUntil=Date.now()+COOLDOWN_MS;
- toast('Energy depleted! Mining cooldown: 1 minutes');
- clearInterval(cooldownInterval);
- cooldownInterval=setInterval(()=>{
-  updateEnergy();
-  if(Date.now()>=cooldownUntil){
-   clearInterval(cooldownInterval);
-   cooldownInterval=null;
-   resetMiningSession();
+function createSubmissionId(){
+  if (crypto.randomUUID) {
+    return crypto.randomUUID();
   }
- },1000);
- updateEnergy();
+
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
+async function submitSessionResult(){
+  if (sessionSubmitted || !currentUsername) return;
+
+  sessionSubmitted = true;
+
+  const payload = {
+    username: currentUsername,
+    score: Math.max(0, Math.floor(score)),
+    crystals: Math.max(0, Math.floor(found)),
+    submission_id: createSubmissionId()
+  };
+
+  toast('Sending your mining results...');
+
+  try {
+    const response = await fetch('/api/game-leaderboard', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || 'Unable to save result');
+    }
+
+    toast('Results saved successfully! 💎');
+    console.log('Leaderboard result:', data);
+
+  } catch (error) {
+    sessionSubmitted = false;
+    console.error('Leaderboard submission failed:', error);
+    toast('Save failed. Please try again.');
+  }
+}
+function startCooldown(){
+  energy = 0;
+  submitSessionResult();
+  cooldownUntil = Date.now() + COOLDOWN_MS;
+  toast('Energy depleted! Mining cooldown: 1 minutes');
+  clearInterval(cooldownInterval);
+  cooldownInterval = setInterval(() => {
+    updateEnergy();
+    if (Date.now() >= cooldownUntil) {
+      clearInterval(cooldownInterval);
+      cooldownInterval = null;
+      resetMiningSession();
+    }
+  }, 1000);
+  updateEnergy();
 }
 function resetMiningSession(){
- energy=MAX_ENERGY;
- rocks.forEach(rock=>{
-  rock.mined=false;
-  rock.loot=randomLoot();
-  rock.mesh.visible=true;
- });
- cooldownUntil=0;
- updateEnergy();
- toast('Energy restored! New mining session started 💎');
+  energy = MAX_ENERGY;
+  score = 0;
+  found = 0;
+  sessionSubmitted = false;
+  rocks.forEach(rock => {
+    rock.mined = false;
+    rock.loot = randomLoot();
+    rock.mesh.visible = true;
+  });
+  cooldownUntil = 0;
+  updateHud();
+  updateEnergy();
+  toast('New mining session started! 💎');
 }
 function material(color,emissive=0x000000,intensity=0){return new THREE.MeshStandardMaterial({color,roughness:.85,emissive,emissiveIntensity:intensity})}
 function randomLoot(){
@@ -242,7 +299,19 @@ function interact(){
 function saveScore(){try{let a=JSON.parse(localStorage.getItem(scoreKey)||'[]'),n=localStorage.getItem('db_miner_name')||'@miner',i=a.findIndex(x=>x.name===n);if(i<0)a.push({name:n,score,crystals:found});else{a[i].score=Math.max(a[i].score,score);a[i].crystals=Math.max(a[i].crystals,found)}a.sort((x,y)=>y.score-x.score);localStorage.setItem(scoreKey,JSON.stringify(a.slice(0,10)))}catch(e){}}
 function animate(){requestAnimationFrame(animate);if(!renderer)return;let dt=Math.min(clock.getDelta(),.04);if(running&&!paused){movePlayer(dt);cameraUpdate(dt);crystals.forEach(c=>{if(c.alive){c.group.position.y=.08+Math.sin(clock.elapsedTime*2+c.phase)*.09;c.group.rotation.y+=dt*.7}});
  particles=particles.filter(p=>{p.life-=dt;p.mesh.position.addScaledVector(p.vel,dt);p.vel.y-=2.8*dt;p.mesh.scale.setScalar(Math.max(.01,p.life));if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();return false}return true})}renderer.render(scene,camera)}
-$('start').addEventListener('click',()=>{running=true;$('menu').style.display='none';toast('Welcome, miner. Find the blue crystals!')});
+$('start').addEventListener('click', () => {
+  const input = $('xUsername').value.trim();
+  const username = input.startsWith('@') ? input : '@' + input;
+  if (!/^@[A-Za-z0-9_]{1,15}$/.test(username)) {
+    toast('Enter a valid X username');
+    return;
+  }
+	currentUsername = username;
+  localStorage.setItem('db_miner_name', currentUsername);
+  running = true;
+  $('menu').style.display = 'none';
+  toast('Welcome ' + currentUsername + '! Find the blue crystals!');
+});
 $('mineBtn').addEventListener('click',interact);$('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';toast(paused?'Game paused':'Back to exploring')});
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact()});addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('resize',()=>{if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
