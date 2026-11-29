@@ -231,5 +231,87 @@ footer{border-color:#1a2d47}
     <div>Community meme coin concept · © 2026 Diamond Boy</div>
   </div>
 </footer>
+
+<script>
+async function loadGameLeaderboard() {
+  const podium = document.getElementById('game-lb-podium');
+  const list = document.getElementById('game-lb-list');
+  if (!podium || !list) return;
+  try {
+    const response = await fetch('/api/game-leaderboard', {
+      method: 'GET',
+      cache: 'no-store'
+    });
+    if (!response.ok) {
+      throw new Error('API error: ' + response.status);
+    }
+    const players = await response.json();
+    if (!Array.isArray(players)) {
+      throw new Error('Invalid leaderboard response');
+    }
+
+    if (players.length === 0) {
+      podium.innerHTML = '<p>No miners yet. Be the first!</p>';
+      list.innerHTML = '';
+      return;
+    }
+    const top = players.slice(0, 3);
+    podium.innerHTML = top.map((player, index) => `
+      <div style="
+        margin:12px auto;
+        padding:16px;
+        max-width:420px;
+        border:1px solid #31577e;
+        border-radius:8px;
+        background:#0d1524;
+      ">
+        <div style="font-size:22px">
+          ${['🥇','🥈','🥉'][index]}
+        </div>
+        <strong>${escapeHTML(player.username)}</strong>
+        <div style="color:#67b7ff;font-size:20px;font-weight:bold">
+          ${Number(player.total_score).toLocaleString()} POINTS
+        </div>
+        <small>
+          💎 ${Number(player.total_crystals).toLocaleString()}
+          Crystals · ${Number(player.games_played)} Games
+        </small>
+      </div>
+    `).join('');
+    list.innerHTML = players.slice(3, 10).map((player, index) => `
+      <div style="
+        display:flex;
+        justify-content:space-between;
+        gap:12px;
+        padding:12px;
+        border-bottom:1px solid #1a2d47;
+        color:#d7eaff;
+      ">
+        <span>
+          #${index + 4} ${escapeHTML(player.username)}
+        </span>
+        <strong>
+          ${Number(player.total_score).toLocaleString()} pts
+        </strong>
+      </div>
+    `).join('');
+  } catch (error) {
+    console.error('Leaderboard loading error:', error);
+    podium.innerHTML =
+      '<p>Leaderboard temporarily unavailable. Please refresh.</p>';
+    list.innerHTML = '';
+  }
+}
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  })[char]);
+}
+document.addEventListener('DOMContentLoaded', loadGameLeaderboard);
+</script>
 </body>
 </html>
