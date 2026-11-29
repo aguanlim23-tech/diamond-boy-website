@@ -61,13 +61,15 @@ let score=0,found=0,depth=1,running=false,paused=false;
 let keys={},yaw=0,pitch=-.12,move={x:0,y:0},touchLook=null,toastTimer;
 let energy=20;
 const MAX_ENERGY=20;
-const COOLDOWN_MS=120000;
+const COOLDOWN_MS=60000;
 let cooldownUntil=0;
 let cooldownInterval=null;
 let limbs=[],pickaxe=null,walkPhase=0,particles=[];
 const scoreKey='db_adventure_scores_v1';
 function toast(msg){let el=$('toast');el.textContent=msg;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1500)}
-function updateHud(){$('score').textContent=score.toLocaleString();$('crystals').textContent=found+' 💎';$('depth').textContent=String(depth).padStart(2,'0')}
+function updateHud(){$('score').textContent=score.toLocaleString();$('crystals').textContent=found+' 💎';if($('depth')){
+  $('depth').textContent=String(depth).padStart(2,'0');
+}
 function updateEnergy(){
  const el=$('energy');
  if(energy>0){
@@ -83,7 +85,7 @@ function updateEnergy(){
 function startCooldown(){
  energy=0;
  cooldownUntil=Date.now()+COOLDOWN_MS;
- toast('Energy depleted! Mining cooldown: 2 minutes');
+ toast('Energy depleted! Mining cooldown: 1 minutes');
  clearInterval(cooldownInterval);
  cooldownInterval=setInterval(()=>{
   updateEnergy();
