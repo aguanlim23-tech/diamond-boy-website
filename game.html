@@ -69,7 +69,29 @@ const scoreKey='db_adventure_scores_v1';
 function toast(msg){let el=$('toast');el.textContent=msg;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1500)}
 function updateHud(){$('score').textContent=score.toLocaleString();$('crystals').textContent=found+' 💎';$('depth').textContent=String(depth).padStart(2,'0')}
 function material(color,emissive=0x000000,intensity=0){return new THREE.MeshStandardMaterial({color,roughness:.85,emissive,emissiveIntensity:intensity})}
-function addRock(x,z,s){let m=new THREE.Mesh(new THREE.DodecahedronGeometry(.8,0),material(0x26374b));m.position.set(x,.25*s,z);m.scale.set(s*1.25,s,s);m.rotation.set(Math.random(),Math.random(),Math.random());m.castShadow=true;scene.add(m);rocks.push({mesh:m,hp:1})}
+function randomLoot(){
+ const roll=Math.random();
+ if(roll<0.25) return 'diamond';
+ if(roll<0.60) return 'tnt';
+ return 'empty';
+}
+function addRock(x,z,s){
+ let m=new THREE.Mesh(
+  new THREE.DodecahedronGeometry(.8,0),
+  material(0x26374b)
+ );
+ m.position.set(x,.25*s,z);
+ m.scale.set(s*1.25,s,s);
+ m.rotation.set(Math.random(),Math.random(),Math.random());
+ m.castShadow=true;
+ m.receiveShadow=true;
+ scene.add(m);
+	rocks.push({
+  mesh:m,
+  loot:randomLoot(),
+  mined:false
+ });
+}
 function addCrystal(x,z){let g=new THREE.Group(),gem=new THREE.Mesh(new THREE.OctahedronGeometry(.48),new THREE.MeshStandardMaterial({color:0x70c7ff,metalness:.35,roughness:.18,emissive:0x168cff,emissiveIntensity:1.4}));gem.scale.set(.72,1.45,.72);gem.position.y=.8;g.add(gem);let l=new THREE.PointLight(0x4aaaff,1.8,5);l.position.y=1;g.add(l);g.position.set(x,0,z);scene.add(g);crystals.push({group:g,alive:true,phase:Math.random()*6})}
 function addTnt(x,z){let g=new THREE.Group(),box=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.7),material(0x9f332d));box.position.y=.35;g.add(box);let fuse=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.25,8),material(0xd8c49a));fuse.position.set(0,.82,0);g.add(fuse);g.position.set(x,0,z);scene.add(g);tnts.push(g)}
 function makeCave(){
