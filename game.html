@@ -56,7 +56,14 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id), mount=$('game');
-let scene,camera,renderer,player,clock,rocks=[],crystals=[],tnts=[],score=0,found=0,depth=1,running=false,paused=false,keys={},yaw=0,pitch=-.12,move={x:0,y:0},touchLook=null,toastTimer;
+let scene,camera,renderer,player,clock,rocks=[],crystals=[],tnts=[];
+let score=0,found=0,depth=1,running=false,paused=false;
+let keys={},yaw=0,pitch=-.12,move={x:0,y:0},touchLook=null,toastTimer;
+let energy=20;
+const MAX_ENERGY=20;
+const COOLDOWN_MS=120000;
+let cooldownUntil=0;
+let cooldownInterval=null;
 let limbs=[],pickaxe=null,walkPhase=0,particles=[];
 const scoreKey='db_adventure_scores_v1';
 function toast(msg){let el=$('toast');el.textContent=msg;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1500)}
