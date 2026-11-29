@@ -57,7 +57,7 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id), mount=$('game');
-lelet scene,camera,renderer,player,clock,rocks=[],crystals=[],tnts=[];
+let scene,camera,renderer,player,clock,rocks=[],crystals=[],tnts=[];
 let score=0,found=0,depth=1,running=false,paused=false;
 let keys={},yaw=0,pitch=-.12,move={x:0,y:0},touchLook=null,toastTimer;
 let energy=20;
