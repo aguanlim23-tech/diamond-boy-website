@@ -1,75 +1,121 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b0a">
-<title>Diamond Boy — Mine for Diamonds</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>Diamond Boy — Crystal Caverns</title>
 <style>
-:root{--bg:#080b0a;--panel:#101613;--line:#26352c;--green:#9dff65;--green2:#43d477;--text:#f3f7f2;--muted:#9aa99d;--orange:#ffb45c;--blue:#79d9ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#14241a 0,#080b0a 55%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
-.wrap{max-width:1100px;margin:auto;padding:20px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0 18px}.brand{font-weight:950;letter-spacing:1px;font-size:clamp(19px,4vw,28px)}.brand span{color:var(--green)}.tag{color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase}
-.hero{text-align:center;padding:24px 0 20px}.eyebrow{color:var(--green);font-weight:800;letter-spacing:2px;font-size:12px}.hero h1{font-size:clamp(30px,7vw,52px);margin:8px 0;line-height:1.02;letter-spacing:-1.5px}.hero p{color:var(--muted);margin:0 auto;max-width:560px;line-height:1.5}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.stat,.panel{background:linear-gradient(145deg,#111a14,#0c100e);border:1px solid var(--line);border-radius:16px}.stat{padding:13px;text-align:center}.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}.stat strong{display:block;font-size:clamp(20px,5vw,28px);margin-top:5px}.green{color:var(--green)}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:14px}.panel{padding:16px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.panel h2{font-size:16px;margin:0}.sub{font-size:12px;color:var(--muted)}
-.minebox{background:#080d0a;border:1px solid #26392d;border-radius:13px;overflow:hidden;position:relative}.minebar{display:flex;justify-content:space-between;align-items:center;padding:12px 13px;background:#0f1711;border-bottom:1px solid #26392d;font-size:12px;color:var(--muted)}#minefield{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:12px;min-height:250px}
-.tile{aspect-ratio:1;border:1px solid #324338;border-radius:10px;background:linear-gradient(145deg,#25352a,#17221a);color:#d7e7da;font-size:clamp(22px,5vw,31px);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,border-color .12s,background .12s;user-select:none;box-shadow:inset 0 1px 0 #ffffff0b}.tile:active{transform:scale(.95)}.tile:hover{border-color:#6a9b70}.tile.revealed{cursor:default;background:#111914;box-shadow:none}.tile.diamond{border-color:#3eaf9a;background:#0e2925}.tile.tnt{border-color:#98663a;background:#2b1d12}.tile.empty{color:#435448}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.btn{appearance:none;border:0;border-radius:11px;padding:12px 15px;font-weight:850;cursor:pointer;font-size:14px}.btn.primary{background:var(--green);color:#0b140b;flex:1}.btn.secondary{background:#17211a;color:var(--text);border:1px solid #34483a}.btn:disabled{opacity:.45;cursor:not-allowed}.energyrow{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin:12px 0 7px}.energytrack{height:8px;border-radius:20px;background:#253128;overflow:hidden}.energyfill{height:100%;width:100%;background:linear-gradient(90deg,var(--green2),var(--green));transition:width .2s}
-.inputrow{display:flex;gap:8px;margin-top:12px}.inputrow input{min-width:0;flex:1;background:#080d0a;border:1px solid #314237;border-radius:10px;padding:11px 12px;color:var(--text);font:inherit}.leaderlist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}.leaderlist li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:9px;align-items:center;padding:10px;border-radius:11px;background:#0a100c;border:1px solid #1f2c23}.rank{font-weight:900;color:var(--green)}.player{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}.score{font-weight:900;font-variant-numeric:tabular-nums}.notice{font-size:12px;color:var(--muted);line-height:1.55;margin-top:12px}.notice strong{color:#dce9de}.status{margin-top:10px;min-height:20px;color:var(--green);font-size:13px;font-weight:700}.cooldown{color:var(--orange)}.footer{text-align:center;color:#718076;font-size:11px;margin-top:20px}.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.howto div{background:#0a100c;border:1px solid #1f2c23;border-radius:10px;padding:10px;font-size:12px;color:var(--muted)}.howto b{display:block;color:var(--text);margin-bottom:4px}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:11px 6px}#minefield{gap:6px;padding:9px;min-height:220px}.panel{padding:12px}.howto{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.tag{letter-spacing:1px}}
+:root{--bg:#070b14;--panel:#0d1524;--line:#244267;--blue:#67b7ff;--text:#eff7ff;--muted:#9bb1cb}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-top:12px}
+.brand{font-size:14px;font-weight:950;letter-spacing:2px;text-shadow:0 2px 10px #000}.brand b{color:var(--blue)}
+.stats{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.stat{min-width:72px;padding:8px 10px;background:#07101ddd;border:1px solid #34577c;border-radius:12px;backdrop-filter:blur(8px)}
+.stat small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.2px;text-transform:uppercase}.stat strong{font-size:16px}
+.help{position:absolute;top:84px;left:50%;transform:translateX(-50%);padding:8px 13px;border:1px solid #34577c;border-radius:99px;background:#07101dcc;color:#cfe7ff;font-size:11px;white-space:nowrap;text-align:center}
+.bottom{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:12px}
+.objective{max-width:250px;padding:10px 12px;background:#07101ddd;border:1px solid #34577c;border-radius:13px;backdrop-filter:blur(8px);font-size:12px;color:#c9d9ec;line-height:1.4}.objective b{display:block;color:var(--blue);font-size:10px;letter-spacing:1.3px;margin-bottom:3px}
+.action{pointer-events:auto;border:1px solid #80c7ff;background:linear-gradient(145deg,#8bcaff,#3e94e8);color:#06101c;border-radius:15px;padding:14px 18px;font-weight:950;font-size:14px;box-shadow:0 5px 25px #1688e866}
+#joystick{position:absolute;left:20px;bottom:calc(30px + env(safe-area-inset-bottom));width:116px;height:116px;border:1px solid #8bcaff66;border-radius:50%;background:#07101d88;pointer-events:auto;display:none}
+#stick{position:absolute;width:48px;height:48px;left:33px;top:33px;border-radius:50%;background:linear-gradient(145deg,#9bd7ff,#398fe2);box-shadow:0 0 20px #3c9fff88}
+#lookHint{position:absolute;right:18px;bottom:calc(145px + env(safe-area-inset-bottom));font-size:10px;color:#c4d7ed;text-shadow:0 1px 5px #000;display:none}
+#toast{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);padding:12px 18px;background:#07101df0;border:1px solid #67b7ff;border-radius:14px;font-weight:850;text-align:center;opacity:0;transition:opacity .2s;max-width:80%;pointer-events:none}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#05091499,#050914e8);padding:20px}
+.menuCard{max-width:430px;width:100%;padding:25px;border:1px solid #34577c;border-radius:22px;background:linear-gradient(145deg,#111f34f5,#080e1bf5);text-align:center;box-shadow:0 20px 80px #0009}
+.gem{font-size:58px;filter:drop-shadow(0 0 20px #56baff)}.menuCard h1{font-size:clamp(30px,8vw,44px);line-height:1;margin:8px 0}.menuCard h1 span{color:var(--blue)}.menuCard p{color:var(--muted);line-height:1.55;font-size:14px}.menuCard button{width:100%;margin-top:10px}
+#pause{position:absolute;right:14px;top:82px;pointer-events:auto;border:1px solid #34577c;background:#07101ddd;color:#dff1ff;border-radius:10px;padding:8px 11px}
+@media(pointer:coarse){#joystick{display:block}#lookHint{display:block}.bottom{left:150px}.objective{max-width:190px;font-size:11px}.action{padding:13px 14px}}
+@media(max-width:520px){.stat{min-width:62px;padding:7px 8px}.stat strong{font-size:14px}.brand{font-size:12px}.help{top:75px;font-size:10px}.bottom{left:145px;right:10px}.objective{max-width:155px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="top"><div class="brand">💎 DIAMOND <span>BOY</span></div><div class="tag">Community mining arcade · Season 01</div></header>
-<section class="hero"><div class="eyebrow">DIG SMART. STACK DIAMONDS.</div><h1>THE DIAMOND MINE</h1><p>Mine the hidden gems, avoid TNT, and climb your local leaderboard. Every diamond is worth <b class="green">+20 points</b>.</p></section>
-<div class="stats">
- <div class="stat"><small>Your points</small><strong class="green" id="points">0</strong></div>
- <div class="stat"><small>Diamonds found</small><strong id="diamonds">0 💎</strong></div>
- <div class="stat"><small>Mine depth</small><strong id="depth">01</strong></div>
+<div id="game"></div>
+<div class="hud">
+ <div class="top"><div><div class="brand">◆ DIAMOND <b>BOY</b></div><a href="/" style="display:inline-block;margin-top:7px;color:#9bb1cb;font-size:11px;text-decoration:none;pointer-events:auto">← Back to homepage</a></div><div class="stats">
+  <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+  <div class="stat"><small>Crystals</small><strong id="crystals">0 💎</strong></div>
+  <div class="stat"><small>Depth</small><strong id="depth">01</strong></div>
+ </div></div>
+ <div class="help" id="help">WASD / arrows to move · E to mine · drag to look</div>
+ <button id="pause">Ⅱ</button>
+ <div id="joystick"><div id="stick"></div></div><div id="lookHint">Drag right side to look around</div>
+ <div class="bottom"><div class="objective"><b>CURRENT OBJECTIVE</b><span id="objective">Explore the cavern and find glowing crystals.</span></div><button class="action" id="mineBtn">⛏ MINE NEARBY</button></div>
+ <div id="toast"></div>
 </div>
-<div class="layout">
- <section class="panel">
-  <div class="panelhead"><h2>⛏️ Mining field</h2><span class="sub" id="roundLabel">ROUND 01</span></div>
-  <div class="minebox"><div class="minebar"><span>SECTOR <b id="sector">001</b></span><span id="fieldHint">Tap a block to mine</span></div><div id="minefield" aria-label="Mining field"></div></div>
-  <div class="energyrow"><span>⚡ ENERGY</span><b id="energyText">10 / 10</b></div><div class="energytrack"><div class="energyfill" id="energyFill"></div></div>
-  <div class="actions"><button class="btn primary" id="mineBtn">⛏️ Start mining</button><button class="btn secondary" id="resetBtn">New mine</button></div>
-  <div class="status" id="status" role="status">Ready when you are, miner.</div>
-  <div class="howto"><div><b>💎 Diamond</b>+20 points and 1 diamond</div><div><b>🧨 TNT</b>-10 points maximum; score never goes below zero</div><div><b>🔋 Energy</b>When empty, automatic 30-second recharge</div></div>
- </section>
- <aside class="panel">
-  <div class="panelhead"><h2>🏆 Leaderboard</h2><span class="sub">TOP 10</span></div>
-  <div class="inputrow"><input id="playerName" maxlength="18" placeholder="@yourname" aria-label="Your leaderboard name"><button class="btn secondary" id="saveName">Save</button></div>
-  <p class="notice">Choose a display name to appear on this device's leaderboard.</p>
-  <ol class="leaderlist" id="leaderboard"></ol>
-  <p class="notice"><strong>Leaderboard note:</strong> This version saves scores in this browser on this device. A shared global leaderboard for everyone on the website needs a database/backend and anti-cheat validation.</p>
- </aside>
-</div>
-<div class="footer">DIAMOND BOY • COMMUNITY GAME • PLAY FAIR, MINE ON</div>
-</div>
-<script>
-(()=>{
-const $=id=>document.getElementById(id);
-const field=$('minefield'), pointsEl=$('points'), diamondsEl=$('diamonds'), depthEl=$('depth'), energyText=$('energyText'), energyFill=$('energyFill'), status=$('status'), mineBtn=$('mineBtn'), resetBtn=$('resetBtn'), nameInput=$('playerName');
-let points=0,diamonds=0,energy=10,sector=1,active=false,coolUntil=0,timer=null,tiles=[],revealed=0;
-let player=localStorage.getItem('db_miner_name')||'@miner';
-nameInput.value=player;
-const scoreKey='diamond_boy_mining_scores_v1';
-function loadScores(){try{return JSON.parse(localStorage.getItem(scoreKey)||'[]')}catch(e){return []}}
-function saveScores(){const scores=loadScores();const i=scores.findIndex(x=>x.name.toLowerCase()===player.toLowerCase());if(i>=0){scores[i].score=Math.max(scores[i].score,points);scores[i].diamonds=Math.max(scores[i].diamonds,diamonds)}else scores.push({name:player,score:points,diamonds});scores.sort((a,b)=>b.score-a.score);localStorage.setItem(scoreKey,JSON.stringify(scores.slice(0,10)));renderLeaderboard()}
-function renderLeaderboard(){const scores=loadScores();$('leaderboard').innerHTML='';if(!scores.length){scores.push({name:'@diamondminer',score:0,diamonds:0})}scores.slice(0,10).forEach((s,i)=>{const li=document.createElement('li');const r=document.createElement('span');r.className='rank';r.textContent='#'+(i+1);const n=document.createElement('span');n.className='player';n.textContent=s.name;const sc=document.createElement('span');sc.className='score';sc.textContent=s.score.toLocaleString()+' pts';li.append(r,n,sc);$('leaderboard').appendChild(li)})}
-function say(msg,kind=''){status.textContent=msg;status.className='status '+kind}
-function update(){pointsEl.textContent=points.toLocaleString();diamondsEl.textContent=diamonds+' 💎';depthEl.textContent=String(sector).padStart(2,'0');energyText.textContent=energy+' / 10';energyFill.style.width=(energy*10)+'%';$('sector').textContent=String(sector).padStart(3,'0');$('roundLabel').textContent='ROUND '+String(sector).padStart(2,'0');}
-function newMine(auto=false){if(coolUntil>Date.now()){say('Recharge in '+Math.ceil((coolUntil-Date.now())/1000)+'s','cooldown');return}active=true;energy=10;revealed=0;tiles=[];field.innerHTML='';// 25 blocks; increase gems per sector, cap 12; at least 8 diamonds per mine
-const count=25, gemCount=Math.min(12,8+Math.floor((sector-1)/2)), tntCount=3;let types=Array(gemCount).fill('diamond').concat(Array(tntCount).fill('tnt'));while(types.length<count)types.push('empty');for(let i=types.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[types[i],types[j]]=[types[j],types[i]]}
-for(let i=0;i<count;i++){const b=document.createElement('button');b.className='tile';b.type='button';b.textContent='⬛';b.setAttribute('aria-label','Hidden mining block');b.addEventListener('click',()=>dig(i,b));field.appendChild(b);tiles.push({type:types[i],el:b,done:false})}
-mineBtn.disabled=false;mineBtn.textContent='⛏️ Start mining';$('fieldHint').textContent='Find diamonds · watch for TNT';update();if(!auto)say('New mine ready. Find those diamonds!');else say('Energy recharged automatically. New mine ready!')}
-function dig(i,b){if(!active||tiles[i].done||energy<=0||coolUntil>Date.now())return;const t=tiles[i];t.done=true;revealed++;energy--;b.classList.add('revealed');if(t.type==='diamond'){b.textContent='💎';b.classList.add('diamond');points+=20;diamonds++;say('Diamond found! +20 points 💎')}else if(t.type==='tnt'){b.textContent='🧨';b.classList.add('tnt');points=Math.max(0,points-10);say('TNT! -10 points (score cannot go below 0).','cooldown');const nearby=[i-1,i+1,i-5,i+5].filter(k=>k>=0&&k<tiles.length);nearby.forEach(k=>{if(!tiles[k].done){tiles[k].done=true;revealed++;tiles[k].el.classList.add('revealed','empty');tiles[k].el.textContent='▪️'}})}else{b.textContent='▪️';b.classList.add('empty');say('Rock cleared. Keep digging!')}
-update();saveScores();if(energy<=0||revealed>=tiles.length){active=false;mineBtn.disabled=true;coolUntil=Date.now()+30000;say('Energy depleted! Auto-recharge in 30 seconds…','cooldown');startCooldown()}else if(tiles.every(x=>x.done)){active=false;mineBtn.disabled=true;say('Sector cleared! New mine available.');}}
-function startCooldown(){if(timer)clearInterval(timer);timer=setInterval(()=>{const left=Math.max(0,Math.ceil((coolUntil-Date.now())/1000));if(left>0){mineBtn.disabled=true;mineBtn.textContent='🔋 Recharge '+left+'s';say('Energy depleted! Auto-recharge in '+left+' seconds…','cooldown')}else{clearInterval(timer);timer=null;sector++;newMine(true)}},250)}
-$('saveName').addEventListener('click',()=>{let n=nameInput.value.trim();if(!n)n='@miner';if(!n.startsWith('@'))n='@'+n;n=n.slice(0,18);player=n;nameInput.value=n;localStorage.setItem('db_miner_name',player);saveScores();say('Display name saved: '+player)});
-mineBtn.addEventListener('click',()=>{if(coolUntil>Date.now()){say('Recharge in '+Math.ceil((coolUntil-Date.now())/1000)+'s','cooldown');return}if(!active)newMine();else say('Tap any hidden block to mine!')});
-resetBtn.addEventListener('click',()=>{if(coolUntil>Date.now()){say('Recharge in '+Math.ceil((coolUntil-Date.now())/1000)+'s — no skipping the cooldown.','cooldown');return}sector++;newMine()});
-renderLeaderboard();update();newMine();
-})();
+<div id="menu"><div class="menuCard">
+ <div class="gem">💎</div><div style="color:#80c7ff;font-size:10px;letter-spacing:3px;font-weight:900">DIAMOND BOY PRESENTS</div>
+ <h1>CRYSTAL <span>CAVERNS</span></h1>
+ <p>Explore a blue-lit cavern as a suited miner. Walk, look around, swing your pickaxe, break mineral rocks, and collect glowing blue crystals. Your score stays on this device — no token rewards or wallet transactions.</p>
+ <button class="action" id="start">ENTER THE MINE</button>
+ <p style="font-size:11px;margin-bottom:0">Desktop: WASD / arrows + E · Mobile: joystick + Mine button</p>
+</div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id), mount=$('game');
+let scene,camera,renderer,player,clock,rocks=[],crystals=[],tnts=[],score=0,found=0,depth=1,running=false,paused=false,keys={},yaw=0,pitch=-.12,move={x:0,y:0},touchLook=null,toastTimer;
+let limbs=[],pickaxe=null,walkPhase=0,particles=[];
+const scoreKey='db_adventure_scores_v1';
+function toast(msg){let el=$('toast');el.textContent=msg;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1500)}
+function updateHud(){$('score').textContent=score.toLocaleString();$('crystals').textContent=found+' 💎';$('depth').textContent=String(depth).padStart(2,'0')}
+function material(color,emissive=0x000000,intensity=0){return new THREE.MeshStandardMaterial({color,roughness:.85,emissive,emissiveIntensity:intensity})}
+function addRock(x,z,s){let m=new THREE.Mesh(new THREE.DodecahedronGeometry(.8,0),material(0x26374b));m.position.set(x,.25*s,z);m.scale.set(s*1.25,s,s);m.rotation.set(Math.random(),Math.random(),Math.random());m.castShadow=true;scene.add(m);rocks.push({mesh:m,hp:1})}
+function addCrystal(x,z){let g=new THREE.Group(),gem=new THREE.Mesh(new THREE.OctahedronGeometry(.48),new THREE.MeshStandardMaterial({color:0x70c7ff,metalness:.35,roughness:.18,emissive:0x168cff,emissiveIntensity:1.4}));gem.scale.set(.72,1.45,.72);gem.position.y=.8;g.add(gem);let l=new THREE.PointLight(0x4aaaff,1.8,5);l.position.y=1;g.add(l);g.position.set(x,0,z);scene.add(g);crystals.push({group:g,alive:true,phase:Math.random()*6})}
+function addTnt(x,z){let g=new THREE.Group(),box=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.7),material(0x9f332d));box.position.y=.35;g.add(box);let fuse=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.25,8),material(0xd8c49a));fuse.position.set(0,.82,0);g.add(fuse);g.position.set(x,0,z);scene.add(g);tnts.push(g)}
+function makeCave(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x050a14);scene.fog=new THREE.FogExp2(0x07101d,.035);
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,100);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;mount.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0x9bcfff,0x111827,1.2));
+ let key=new THREE.DirectionalLight(0x8dcaff,2);key.position.set(-5,10,5);key.castShadow=true;scene.add(key);
+ let floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),material(0x101a28));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ let grid=new THREE.GridHelper(80,40,0x183653,0x13263b);grid.position.y=.012;scene.add(grid);
+ for(let i=0;i<34;i++){let a=i/34*Math.PI*2,x=Math.cos(a)*13,z=Math.sin(a)*13,w=new THREE.Mesh(new THREE.DodecahedronGeometry(2.4,1),material(0x111d2d));w.position.set(x,1.1,z);w.scale.set(1.6,1.5,2.2);w.castShadow=true;scene.add(w)}
+ let roof=new THREE.Mesh(new THREE.CylinderGeometry(13,13,1.8,32,1,true),new THREE.MeshStandardMaterial({color:0x0b1422,side:THREE.BackSide,roughness:1}));roof.position.y=5.2;scene.add(roof);
+ for(let i=0;i<12;i++){let a=Math.random()*Math.PI*2,r=8+Math.random()*3,l=new THREE.PointLight(0x238bff,1.4,8);l.position.set(Math.cos(a)*r,1.5+Math.random()*2,Math.sin(a)*r);scene.add(l)}
+ // Stalactites and scattered mineral fragments.
+ for(let i=0;i<42;i++){let a=Math.random()*Math.PI*2,r=4+Math.random()*8,cone=new THREE.Mesh(new THREE.ConeGeometry(.16+Math.random()*.22,.7+Math.random()*1.2,6),material(0x1a2a3d));cone.position.set(Math.cos(a)*r,4.1,Math.sin(a)*r);cone.rotation.x=Math.PI;scene.add(cone)}
+ for(let i=0;i<30;i++){let a=Math.random()*Math.PI*2,r=3+Math.random()*9,shard=new THREE.Mesh(new THREE.OctahedronGeometry(.12+Math.random()*.16),new THREE.MeshStandardMaterial({color:0x347db2,metalness:.4,roughness:.3,emissive:0x123b65,emissiveIntensity:.5}));shard.position.set(Math.cos(a)*r,.12,Math.sin(a)*r);shard.rotation.set(Math.random(),Math.random(),Math.random());scene.add(shard)}
+ player=new THREE.Group();
+ let suit=material(0x142b45),trim=material(0x67b7ff,0x145b9a,.7);
+ let body=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.58,5,10),suit);body.position.y=.82;body.castShadow=true;player.add(body);
+ let chest=new THREE.Mesh(new THREE.BoxGeometry(.43,.28,.18),trim);chest.position.set(0,.93,.04);player.add(chest);
+ let helmet=new THREE.Mesh(new THREE.SphereGeometry(.29,20,16),material(0x183653));helmet.position.y=1.35;helmet.castShadow=true;player.add(helmet);
+ let visor=new THREE.Mesh(new THREE.SphereGeometry(.235,20,14),new THREE.MeshStandardMaterial({color:0x8ed6ff,metalness:.55,roughness:.12,emissive:0x247dca,emissiveIntensity:1.1}));visor.scale.set(1,.58,.5);visor.position.set(0,1.36,.19);player.add(visor);
+ let lamp=new THREE.PointLight(0x67b7ff,1.5,7);lamp.position.set(0,1.48,.35);player.add(lamp);
+ let pack=new THREE.Mesh(new THREE.BoxGeometry(.42,.48,.22),material(0x315b80));pack.position.set(0,.86,-.29);player.add(pack);
+ function limb(x,y,len){let pivot=new THREE.Group();pivot.position.set(x,y,0);let part=new THREE.Mesh(new THREE.CapsuleGeometry(.095,len*.42,4,8),suit);part.position.y=-len*.38;part.castShadow=true;pivot.add(part);player.add(pivot);limbs.push(pivot);return pivot}
+ limb(-.19,.65,.55);limb(.19,.65,.55);limb(-.14,.48,.66);limb(.14,.48,.66);
+ pickaxe=new THREE.Group();let handle=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.72,8),material(0x9a7048));handle.rotation.z=-.35;pickaxe.add(handle);
+ let head=new THREE.Mesh(new THREE.BoxGeometry(.48,.09,.12),trim);head.position.set(.12,.32,0);head.rotation.z=-.25;pickaxe.add(head);pickaxe.position.set(.42,.72,.18);player.add(pickaxe);
+ player.position.set(0,0,5);scene.add(player);
+ for(let i=0;i<24;i++){let a=Math.random()*Math.PI*2,r=3+Math.random()*8,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z-5)>1.8)addRock(x,z,.55+Math.random()*.65)}
+ for(let i=0;i<11;i++){let a=Math.random()*Math.PI*2,r=2.5+Math.random()*8;addCrystal(Math.cos(a)*r,Math.sin(a)*r)}
+ for(let i=0;i<4;i++){let a=Math.random()*Math.PI*2,r=4+Math.random()*7;addTnt(Math.cos(a)*r,Math.sin(a)*r)}
+ clock=new THREE.Clock();
+}
+function cameraUpdate(dt){let target=new THREE.Vector3(player.position.x,player.position.y+1,player.position.z),offset=new THREE.Vector3(Math.sin(yaw)*5,2.7+pitch*3,Math.cos(yaw)*5);camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));camera.lookAt(target)}
+function movePlayer(dt){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-move.y,s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+move.x,v=new THREE.Vector3(s,0,-f);if(v.length()>1)v.normalize();v.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(v,3.4*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-11,11);player.position.z=THREE.MathUtils.clamp(player.position.z,-11,11);if(v.lengthSq()>.001){player.rotation.y=Math.atan2(v.x,v.z);walkPhase+=dt*10;limbs[0].rotation.x=Math.sin(walkPhase)*.65;limbs[1].rotation.x=-Math.sin(walkPhase)*.65;limbs[2].rotation.x=-Math.sin(walkPhase)*.75;limbs[3].rotation.x=Math.sin(walkPhase)*.75;bodyBob()}else{limbs.forEach(l=>l.rotation.x*=.8)}}
+function bodyBob(){player.position.y=Math.abs(Math.sin(walkPhase*2))*.035}
+function burst(pos,color=0x67b7ff){for(let i=0;i<10;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),new THREE.MeshBasicMaterial({color}));m.position.copy(pos);scene.add(m);particles.push({mesh:m,vel:new THREE.Vector3((Math.random()-.5)*2,Math.random()*1.8,(Math.random()-.5)*2),life:.65})}}
+function interact(){if(!running||paused)return;pickaxe.rotation.z=-.9;setTimeout(()=>{if(pickaxe)pickaxe.rotation.z=0},180);let near=null,distance=2.35;for(let c of crystals){if(!c.alive)continue;let d=player.position.distanceTo(c.group.position);if(d<distance){near={type:'crystal',item:c};distance=d}}for(let r of rocks){if(r.hp<=0)continue;let d=player.position.distanceTo(r.mesh.position);if(d<distance){near={type:'rock',item:r};distance=d}}for(let t of tnts){if(t.visible){let d=player.position.distanceTo(t.position);if(d<distance){near={type:'tnt',item:t};distance=d}}}if(!near){toast('Move closer to a crystal or rock');return}if(near.type==='crystal'){near.item.alive=false;burst(near.item.group.position.clone().add(new THREE.Vector3(0,.8,0)));scene.remove(near.item.group);score+=20;found++;toast('Crystal secured · +20 points 💎')}else if(near.type==='rock'){near.item.hp=0;burst(near.item.mesh.position,0x9bb1cb);scene.remove(near.item.mesh);score+=5;toast('Rock mined · +5 points')}else{near.item.visible=false;score=Math.max(0,score-10);toast('TNT triggered · -10 points!')}updateHud();saveScore();if(found>0&&found%5===0){depth++;$('objective').textContent='A deeper cavern has opened. Keep exploring for crystals.';toast('Depth increased · Sector '+String(depth).padStart(2,'0'))}}
+function saveScore(){try{let a=JSON.parse(localStorage.getItem(scoreKey)||'[]'),n=localStorage.getItem('db_miner_name')||'@miner',i=a.findIndex(x=>x.name===n);if(i<0)a.push({name:n,score,crystals:found});else{a[i].score=Math.max(a[i].score,score);a[i].crystals=Math.max(a[i].crystals,found)}a.sort((x,y)=>y.score-x.score);localStorage.setItem(scoreKey,JSON.stringify(a.slice(0,10)))}catch(e){}}
+function animate(){requestAnimationFrame(animate);if(!renderer)return;let dt=Math.min(clock.getDelta(),.04);if(running&&!paused){movePlayer(dt);cameraUpdate(dt);crystals.forEach(c=>{if(c.alive){c.group.position.y=.08+Math.sin(clock.elapsedTime*2+c.phase)*.09;c.group.rotation.y+=dt*.7}});
+ particles=particles.filter(p=>{p.life-=dt;p.mesh.position.addScaledVector(p.vel,dt);p.vel.y-=2.8*dt;p.mesh.scale.setScalar(Math.max(.01,p.life));if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();return false}return true})}renderer.render(scene,camera)}
+$('start').addEventListener('click',()=>{running=true;$('menu').style.display='none';toast('Welcome, miner. Find the blue crystals!')});
+$('mineBtn').addEventListener('click',interact);$('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';toast(paused?'Game paused':'Back to exploring')});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact()});addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('resize',()=>{if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
+const joy=$('joystick'),stick=$('stick');let joyId=null,joyRect;
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyRect=joy.getBoundingClientRect();joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
+function joyMove(e){let cx=joyRect.left+joyRect.width/2,cy=joyRect.top+joyRect.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=36;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform=`translate(${dx}px,${dy}px)`;move.x=dx/max;move.y=dy/max}
+function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;move={x:0,y:0};stick.style.transform='translate(0,0)'}
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+try{makeCave();let canvas=renderer.domElement;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX<innerWidth*.42)return;touchLook={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!touchLook||e.pointerId!==touchLook.id)return;let dx=e.clientX-touchLook.x,dy=e.clientY-touchLook.y;touchLook={x:e.clientX,y:e.clientY,id:e.pointerId};yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.003,-.45,.35)});canvas.addEventListener('pointerup',()=>touchLook=null);canvas.addEventListener('pointercancel',()=>touchLook=null);cameraUpdate(1);animate()}catch(err){$('menu').querySelector('p').textContent='3D could not start. Please try the latest Safari, Chrome, or desktop browser.';console.error(err)}
 </script>
 </body>
 </html>
