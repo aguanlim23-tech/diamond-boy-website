@@ -266,34 +266,8 @@ function interact(){
  }
 }
 function saveScore(){try{let a=JSON.parse(localStorage.getItem(scoreKey)||'[]'),n=localStorage.getItem('db_miner_name')||'@miner',i=a.findIndex(x=>x.name===n);if(i<0)a.push({name:n,score,crystals:found});else{a[i].score=Math.max(a[i].score,score);a[i].crystals=Math.max(a[i].crystals,found)}a.sort((x,y)=>y.score-x.score);localStorage.setItem(scoreKey,JSON.stringify(a.slice(0,10)))}catch(e){}}
-function animate(){
-  requestAnimationFrame(animate);
-  if(!renderer)return;
-
-  let dt=Math.min(clock.getDelta(),.04);
-
-  if(running&&!paused){
-    movePlayer(dt);
-    cameraUpdate(dt);
-
-    particles=particles.filter(p=>{
-      p.life-=dt;
-      p.mesh.position.addScaledVector(p.vel,dt);
-      p.vel.y-=2.8*dt;
-      p.mesh.scale.setScalar(Math.max(.01,p.life));
-
-      if(p.life<=0){
-        scene.remove(p.mesh);
-        p.mesh.geometry.dispose();
-        p.mesh.material.dispose();
-        return false;
-      }
-      return true;
-    });
-  }
-
-  renderer.render(scene,camera);
-}
+function animate(){requestAnimationFrame(animate);if(!renderer)return;let dt=Math.min(clock.getDelta(),.04);if(running&&!paused){movePlayer(dt);cameraUpdate(dt);crystals.forEach(c=>{if(c.alive){c.group.position.y=.08+Math.sin(clock.elapsedTime*2+c.phase)*.09;c.group.rotation.y+=dt*.7}});
+ particles=particles.filter(p=>{p.life-=dt;p.mesh.position.addScaledVector(p.vel,dt);p.vel.y-=2.8*dt;p.mesh.scale.setScalar(Math.max(.01,p.life));if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();return false}return true})}renderer.render(scene,camera)}
 $('mineBtn').addEventListener('click',interact);$('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';toast(paused?'Game paused':'Back to exploring')});
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact()});addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('resize',()=>{if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
