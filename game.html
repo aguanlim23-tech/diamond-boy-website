@@ -39,6 +39,7 @@
   <div class="stat"><small>Score</small><strong id="score">0</strong></div>
   <div class="stat"><small>Crystals</small><strong id="crystals">0 💎</strong></div>
   <div class="stat"><small>Depth</small><strong id="depth">01</strong></div>
+<div class="stat"><small>Energy</small><strong id="energy">20/20</strong></div>
  </div></div>
  <div class="help" id="help">WASD / arrows to move · E to mine · drag to look</div>
  <button id="pause">Ⅱ</button>
@@ -56,15 +57,98 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id), mount=$('game');
-let scene,camera,renderer,player,clock,rocks=[],crystals=[],tnts=[],score=0,found=0,depth=1,running=false,paused=false,keys={},yaw=0,pitch=-.12,move={x:0,y:0},touchLook=null,toastTimer;
+lelet scene,camera,renderer,player,clock,rocks=[],crystals=[],tnts=[];
+let score=0,found=0,depth=1,running=false,paused=false;
+let keys={},yaw=0,pitch=-.12,move={x:0,y:0},touchLook=null,toastTimer;
+let energy=20;
+const MAX_ENERGY=20;
+const COOLDOWN_MS=120000;
+let cooldownUntil=0;
+let cooldownInterval=null;
 let limbs=[],pickaxe=null,walkPhase=0,particles=[];
 const scoreKey='db_adventure_scores_v1';
 function toast(msg){let el=$('toast');el.textContent=msg;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1500)}
 function updateHud(){$('score').textContent=score.toLocaleString();$('crystals').textContent=found+' 💎';$('depth').textContent=String(depth).padStart(2,'0')}
+function updateEnergy(){
+ const el=$('energy');
+
+ if(energy>0){
+  el.textContent=energy+'/'+MAX_ENERGY;
+  return;
+ }
+
+ const remaining=Math.max(0,cooldownUntil-Date.now());
+ const seconds=Math.ceil(remaining/1000);
+ const minutes=Math.floor(seconds/60);
+ const secs=seconds%60;
+
+ el.textContent=minutes+':'+String(secs).padStart(2,'0');
+}
+
+function startCooldown(){
+ energy=0;
+ cooldownUntil=Date.now()+COOLDOWN_MS;
+
+ toast('Energy depleted! Mining cooldown: 2 minutes');
+
+ clearInterval(cooldownInterval);
+
+ cooldownInterval=setInterval(()=>{
+  updateEnergy();
+
+  if(Date.now()>=cooldownUntil){
+   clearInterval(cooldownInterval);
+   cooldownInterval=null;
+   resetMiningSession();
+  }
+ },1000);
+
+ updateEnergy();
+}
+
+function resetMiningSession(){
+ energy=MAX_ENERGY;
+
+ rocks.forEach(rock=>{
+  rock.mined=false;
+  rock.loot=randomLoot();
+  rock.mesh.visible=true;
+ });
+
+ cooldownUntil=0;
+
+ updateEnergy();
+ toast('Energy restored! New mining session started 💎');
+}
 function material(color,emissive=0x000000,intensity=0){return new THREE.MeshStandardMaterial({color,roughness:.85,emissive,emissiveIntensity:intensity})}
-function addRock(x,z,s){let m=new THREE.Mesh(new THREE.DodecahedronGeometry(.8,0),material(0x26374b));m.position.set(x,.25*s,z);m.scale.set(s*1.25,s,s);m.rotation.set(Math.random(),Math.random(),Math.random());m.castShadow=true;scene.add(m);rocks.push({mesh:m,hp:1})}
-function addCrystal(x,z){let g=new THREE.Group(),gem=new THREE.Mesh(new THREE.OctahedronGeometry(.48),new THREE.MeshStandardMaterial({color:0x70c7ff,metalness:.35,roughness:.18,emissive:0x168cff,emissiveIntensity:1.4}));gem.scale.set(.72,1.45,.72);gem.position.y=.8;g.add(gem);let l=new THREE.PointLight(0x4aaaff,1.8,5);l.position.y=1;g.add(l);g.position.set(x,0,z);scene.add(g);crystals.push({group:g,alive:true,phase:Math.random()*6})}
-function addTnt(x,z){let g=new THREE.Group(),box=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.7),material(0x9f332d));box.position.y=.35;g.add(box);let fuse=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.25,8),material(0xd8c49a));fuse.position.set(0,.82,0);g.add(fuse);g.position.set(x,0,z);scene.add(g);tnts.push(g)}
+function randomLoot(){
+ const roll=Math.random();
+
+ if(roll<0.25) return 'diamond';
+ if(roll<0.60) return 'tnt';
+
+ return 'empty';
+}
+
+function addRock(x,z,s){
+ let m=new THREE.Mesh(
+  new THREE.DodecahedronGeometry(.8,0),
+  material(0x26374b)
+ );
+
+ m.position.set(x,.25*s,z);
+ m.scale.set(s*1.25,s,s);
+ m.rotation.set(Math.random(),Math.random(),Math.random());
+ m.castShadow=true;
+ m.receiveShadow=true;
+ scene.add(m);
+
+ rocks.push({
+  mesh:m,
+  loot:randomLoot(),
+  mined:false
+ });
+}
 function makeCave(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x050a14);scene.fog=new THREE.FogExp2(0x07101d,.035);
  camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,100);
@@ -73,9 +157,14 @@ function makeCave(){
  let key=new THREE.DirectionalLight(0x8dcaff,2);key.position.set(-5,10,5);key.castShadow=true;scene.add(key);
  let floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),material(0x101a28));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  let grid=new THREE.GridHelper(80,40,0x183653,0x13263b);grid.position.y=.012;scene.add(grid);
- for(let i=0;i<34;i++){let a=i/34*Math.PI*2,x=Math.cos(a)*13,z=Math.sin(a)*13,w=new THREE.Mesh(new THREE.DodecahedronGeometry(2.4,1),material(0x111d2d));w.position.set(x,1.1,z);w.scale.set(1.6,1.5,2.2);w.castShadow=true;scene.add(w)}
- let roof=new THREE.Mesh(new THREE.CylinderGeometry(13,13,1.8,32,1,true),new THREE.MeshStandardMaterial({color:0x0b1422,side:THREE.BackSide,roughness:1}));roof.position.y=5.2;scene.add(roof);
- for(let i=0;i<12;i++){let a=Math.random()*Math.PI*2,r=8+Math.random()*3,l=new THREE.PointLight(0x238bff,1.4,8);l.position.set(Math.cos(a)*r,1.5+Math.random()*2,Math.sin(a)*r);scene.add(l)}
+ for(let i=0;i<11;i++){
+ let a=Math.random()*Math.PI*2,r=2.5+Math.random()*8;
+ addCrystal(Math.cos(a)*r,Math.sin(a)*r)
+}
+for(let i=0;i<4;i++){
+ let a=Math.random()*Math.PI*2,r=4+Math.random()*7;
+ addTnt(Math.cos(a)*r,Math.sin(a)*r)
+}
  // Stalactites and scattered mineral fragments.
  for(let i=0;i<42;i++){let a=Math.random()*Math.PI*2,r=4+Math.random()*8,cone=new THREE.Mesh(new THREE.ConeGeometry(.16+Math.random()*.22,.7+Math.random()*1.2,6),material(0x1a2a3d));cone.position.set(Math.cos(a)*r,4.1,Math.sin(a)*r);cone.rotation.x=Math.PI;scene.add(cone)}
  for(let i=0;i<30;i++){let a=Math.random()*Math.PI*2,r=3+Math.random()*9,shard=new THREE.Mesh(new THREE.OctahedronGeometry(.12+Math.random()*.16),new THREE.MeshStandardMaterial({color:0x347db2,metalness:.4,roughness:.3,emissive:0x123b65,emissiveIntensity:.5}));shard.position.set(Math.cos(a)*r,.12,Math.sin(a)*r);shard.rotation.set(Math.random(),Math.random(),Math.random());scene.add(shard)}
@@ -101,9 +190,88 @@ function cameraUpdate(dt){let target=new THREE.Vector3(player.position.x,player.
 function movePlayer(dt){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-move.y,s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+move.x,v=new THREE.Vector3(s,0,-f);if(v.length()>1)v.normalize();v.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(v,3.4*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-11,11);player.position.z=THREE.MathUtils.clamp(player.position.z,-11,11);if(v.lengthSq()>.001){player.rotation.y=Math.atan2(v.x,v.z);walkPhase+=dt*10;limbs[0].rotation.x=Math.sin(walkPhase)*.65;limbs[1].rotation.x=-Math.sin(walkPhase)*.65;limbs[2].rotation.x=-Math.sin(walkPhase)*.75;limbs[3].rotation.x=Math.sin(walkPhase)*.75;bodyBob()}else{limbs.forEach(l=>l.rotation.x*=.8)}}
 function bodyBob(){player.position.y=Math.abs(Math.sin(walkPhase*2))*.035}
 function burst(pos,color=0x67b7ff){for(let i=0;i<10;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),new THREE.MeshBasicMaterial({color}));m.position.copy(pos);scene.add(m);particles.push({mesh:m,vel:new THREE.Vector3((Math.random()-.5)*2,Math.random()*1.8,(Math.random()-.5)*2),life:.65})}}
-function interact(){if(!running||paused)return;pickaxe.rotation.z=-.9;setTimeout(()=>{if(pickaxe)pickaxe.rotation.z=0},180);let near=null,distance=2.35;for(let c of crystals){if(!c.alive)continue;let d=player.position.distanceTo(c.group.position);if(d<distance){near={type:'crystal',item:c};distance=d}}for(let r of rocks){if(r.hp<=0)continue;let d=player.position.distanceTo(r.mesh.position);if(d<distance){near={type:'rock',item:r};distance=d}}for(let t of tnts){if(t.visible){let d=player.position.distanceTo(t.position);if(d<distance){near={type:'tnt',item:t};distance=d}}}if(!near){toast('Move closer to a crystal or rock');return}if(near.type==='crystal'){near.item.alive=false;burst(near.item.group.position.clone().add(new THREE.Vector3(0,.8,0)));scene.remove(near.item.group);score+=20;found++;toast('Crystal secured · +20 points 💎')}else if(near.type==='rock'){near.item.hp=0;burst(near.item.mesh.position,0x9bb1cb);scene.remove(near.item.mesh);score+=5;toast('Rock mined · +5 points')}else{near.item.visible=false;score=Math.max(0,score-10);toast('TNT triggered · -10 points!')}updateHud();saveScore();if(found>0&&found%5===0){depth++;$('objective').textContent='A deeper cavern has opened. Keep exploring for crystals.';toast('Depth increased · Sector '+String(depth).padStart(2,'0'))}}
+function interact(){
+ if(!running||paused)return;
+
+ if(energy<=0){
+  updateEnergy();
+  toast('No energy! Wait for cooldown.');
+  return;
+ }
+
+ let near=null;
+ let distance=2.35;
+
+ for(const rock of rocks){
+  if(rock.mined||!rock.mesh.visible)continue;
+
+  const d=player.position.distanceTo(rock.mesh.position);
+
+  if(d<distance){
+   near=rock;
+   distance=d;
+  }
+ }
+
+ if(!near){
+  toast('Move closer to an unmined rock');
+  return;
+ }
+
+ // One energy per successfully mined rock
+ energy--;
+
+ if(pickaxe){
+  pickaxe.rotation.z=-.9;
+  setTimeout(()=>{
+   if(pickaxe)pickaxe.rotation.z=0;
+  },180);
+ }
+
+ near.mined=true;
+ near.mesh.visible=false;
+
+ const pos=near.mesh.position.clone();
+ burst(pos,0x9bb1cb);
+
+ if(near.loot==='diamond'){
+  score+=20;
+  found++;
+
+  burst(pos.clone().add(new THREE.Vector3(0,.8,0)),0x67b7ff);
+  toast('DIAMOND FOUND! +20 POINTS 💎');
+
+ }else if(near.loot==='tnt'){
+  score=Math.max(0,score-8);
+
+  burst(pos,0xff4433);
+  toast('BOOM! TNT EXPLODED · -8 POINTS 💣');
+
+ }else{
+  toast('Empty rock · 0 points');
+ }
+
+ updateHud();
+ updateEnergy();
+ saveScore();
+
+ if(found>0&&found%5===0){
+  depth++;
+  $('objective').textContent='A deeper cavern has opened. Keep mining!';
+  toast('Depth increased · Sector '+String(depth).padStart(2,'0'));
+ }
+
+ if(energy===0){
+  startCooldown();
+ }
+}
 function saveScore(){try{let a=JSON.parse(localStorage.getItem(scoreKey)||'[]'),n=localStorage.getItem('db_miner_name')||'@miner',i=a.findIndex(x=>x.name===n);if(i<0)a.push({name:n,score,crystals:found});else{a[i].score=Math.max(a[i].score,score);a[i].crystals=Math.max(a[i].crystals,found)}a.sort((x,y)=>y.score-x.score);localStorage.setItem(scoreKey,JSON.stringify(a.slice(0,10)))}catch(e){}}
-function animate(){requestAnimationFrame(animate);if(!renderer)return;let dt=Math.min(clock.getDelta(),.04);if(running&&!paused){movePlayer(dt);cameraUpdate(dt);crystals.forEach(c=>{if(c.alive){c.group.position.y=.08+Math.sin(clock.elapsedTime*2+c.phase)*.09;c.group.rotation.y+=dt*.7}});
+function animate(){crystals.forEach(c=>{
+ if(c.alive){
+  c.group.position.y=.08+Math.sin(clock.elapsedTime*2+c.phase)*.09;
+  c.group.rotation.y+=dt*.7
+ }
+});t dt=Math.min(clock.getDelta(),.04);if(running&&!paused){movePlayer(dt);cameraUpdate(dt);crystals.forEach(c=>{if(c.alive){c.group.position.y=.08+Math.sin(clock.elapsedTime*2+c.phase)*.09;c.group.rotation.y+=dt*.7}});
  particles=particles.filter(p=>{p.life-=dt;p.mesh.position.addScaledVector(p.vel,dt);p.vel.y-=2.8*dt;p.mesh.scale.setScalar(Math.max(.01,p.life));if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();return false}return true})}renderer.render(scene,camera)}
 $('start').addEventListener('click',()=>{running=true;$('menu').style.display='none';toast('Welcome, miner. Find the blue crystals!')});
 $('mineBtn').addEventListener('click',interact);$('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';toast(paused?'Game paused':'Back to exploring')});
@@ -116,6 +284,8 @@ function joyMove(e){let cx=joyRect.left+joyRect.width/2,cy=joyRect.top+joyRect.h
 function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;move={x:0,y:0};stick.style.transform='translate(0,0)'}
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
 try{makeCave();let canvas=renderer.domElement;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX<innerWidth*.42)return;touchLook={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!touchLook||e.pointerId!==touchLook.id)return;let dx=e.clientX-touchLook.x,dy=e.clientY-touchLook.y;touchLook={x:e.clientX,y:e.clientY,id:e.pointerId};yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.003,-.45,.35)});canvas.addEventListener('pointerup',()=>touchLook=null);canvas.addEventListener('pointercancel',()=>touchLook=null);cameraUpdate(1);animate()}catch(err){$('menu').querySelector('p').textContent='3D could not start. Please try the latest Safari, Chrome, or desktop browser.';console.error(err)}
+updateEnergy();
+updateHud();
 </script>
 </body>
 </html>
