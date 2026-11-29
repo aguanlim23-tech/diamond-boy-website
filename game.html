@@ -68,6 +68,7 @@ let limbs=[],pickaxe=null,walkPhase=0,particles=[];
 const scoreKey='db_adventure_scores_v1';
 function toast(msg){let el=$('toast');el.textContent=msg;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1500)}
 function updateHud(){$('score').textContent=score.toLocaleString();$('crystals').textContent=found+' 💎';if($('depth')){$('depth').textContent=String(depth).padStart(2,'0');
+ }
 }
 function updateEnergy(){
  const el=$('energy');
