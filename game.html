@@ -92,8 +92,14 @@ function addRock(x,z,s){
   mined:false
  });
 }
-function addCrystal(x,z){let g=new THREE.Group(),gem=new THREE.Mesh(new THREE.OctahedronGeometry(.48),new THREE.MeshStandardMaterial({color:0x70c7ff,metalness:.35,roughness:.18,emissive:0x168cff,emissiveIntensity:1.4}));gem.scale.set(.72,1.45,.72);gem.position.y=.8;g.add(gem);let l=new THREE.PointLight(0x4aaaff,1.8,5);l.position.y=1;g.add(l);g.position.set(x,0,z);scene.add(g);crystals.push({group:g,alive:true,phase:Math.random()*6})}
-function addTnt(x,z){let g=new THREE.Group(),box=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.7),material(0x9f332d));box.position.y=.35;g.add(box);let fuse=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.25,8),material(0xd8c49a));fuse.position.set(0,.82,0);g.add(fuse);g.position.set(x,0,z);scene.add(g);tnts.push(g)}
+function addCrystal(x,z){for(let i=0;i<11;i++){
+ let a=Math.random()*Math.PI*2,r=2.5+Math.random()*8;
+ addCrystal(Math.cos(a)*r,Math.sin(a)*r)
+}
+function addTnt(x,z){for(let i=0;i<4;i++){
+ let a=Math.random()*Math.PI*2,r=4+Math.random()*7;
+ addTnt(Math.cos(a)*r,Math.sin(a)*r)
+}
 function makeCave(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x050a14);scene.fog=new THREE.FogExp2(0x07101d,.035);
  camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,100);
